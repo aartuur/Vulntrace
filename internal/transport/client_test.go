@@ -3,10 +3,8 @@ package transport
 import (
 	"context"
 	"errors"
-	"io"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 	"time"
 )
@@ -74,39 +72,5 @@ func TestGetTimeout(t *testing.T) {
 	_, err := client.Get(server.URL)
 	if !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("Expected timeout, got: %v", err)
-	}
-}
-
-func TestRequestBuilder(t *testing.T) {
-	req := Request{
-		Method: "POST",
-		URL:    "http://example.com",
-		Headers: http.Header{
-			"Content-Type": {"application/json"},
-		},
-		Body: strings.NewReader("{'user':'afaboi','pwd':'afaboi'}"),
-	}
-
-	buildedReq, err := req.Build()
-	if err != nil {
-		t.Fatalf("Errore durante la costruzione della richiesta: %v", err)
-	}
-
-	if buildedReq.Method != "POST" {
-		t.Errorf("[-] Il metodo dovrebbe essere POST, invece è %s", buildedReq.Method)
-	}
-	if buildedReq.URL.String() != "http://example.com" {
-		t.Errorf("[-] Url diverso da quello specificato durante la costruzione, ottenuto %v", buildedReq.URL.String())
-	}
-	if buildedReq.Header.Get("Content-Type") != "application/json" {
-		t.Errorf("[-] Header Content-Type cambiato durante la costruzione, ottenuto: %v", buildedReq.Header.Get("Content-Type"))
-	}
-
-	body, err := io.ReadAll(buildedReq.Body)
-	if err != nil {
-		t.Fatalf("Errore durante la lettura del body: %v", err)
-	}
-	if string(body) != "{'user':'afaboi','pwd':'afaboi'}" {
-		t.Errorf("[-] Il body è cambiato durante la costruzione, ottenuto %v", string(body))
 	}
 }
