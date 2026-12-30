@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/afaboi/Vulntrace/internal/config"
+	"github.com/aartuur/Vulntrace/internal/config"
 )
 
 func help(args []string) (string, error) {

@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/afaboi/Vulntrace/internal/cli"
+	"github.com/aartuur/Vulntrace/internal/cli"
 )
 
 func main() {
