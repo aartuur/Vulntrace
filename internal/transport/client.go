@@ -7,20 +7,28 @@ import (
 	"time"
 )
 
-func SimpleGetRequest(server string) (ServerResponse, error) {
+func NewVulntraceHttpClient(timeout time.Duration) *http.Client {
+	client := &http.Client{
+		Timeout: timeout,
+	}
+
+	return client
+}
+
+func Get(server string) (ServerResponse, error) {
+	client := NewVulntraceHttpClient(10 * time.Second)
 	start := time.Now()
-	response, httpError := http.Get(server)
 
-	if httpError != nil {
-		return ServerResponse{}, fmt.Errorf("[-] Problem while trying to contact HTTP server ...")
+	response, err := client.Get(server)
+	if err != nil {
+		return ServerResponse{}, fmt.Errorf("[-] HTTP error: %w", err)
 	}
-	defer response.Body.Close() // va messo sempre dopo aver verificato che la richiesta sia andata a buon fine così da rilasciare subito le risorse in caso di fallimenti futuri
+	defer response.Body.Close()
 
-	body, readingError := io.ReadAll(response.Body)
-	if readingError != nil {
-		return ServerResponse{}, fmt.Errorf("[-] Problem while reading HTTP response...")
+	body, err := io.ReadAll(response.Body)
+	if err != nil {
+		return ServerResponse{}, fmt.Errorf("[-] IO error: %w", err)
 	}
-
 	duration := time.Since(start)
 
 	serverResponse := ServerResponse{
