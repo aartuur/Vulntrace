@@ -7,30 +7,30 @@ import (
 	"time"
 )
 
-type VulntraceHttpClient struct {
+type Client struct {
 	httpClient *http.Client
 }
 
-func NewVulntraceHttpClient(timeout time.Duration) *VulntraceHttpClient {
-	return &VulntraceHttpClient{
+func NewClient(timeout time.Duration) *Client {
+	return &Client{
 		httpClient: &http.Client{
 			Timeout: timeout,
 		},
 	}
 }
 
-func Get(client *VulntraceHttpClient, server string) (ServerResponse, error) {
+func (client *Client) Get(server string) (ServerResponse, error) {
 	start := time.Now()
 
 	response, err := client.httpClient.Get(server)
 	if err != nil {
-		return ServerResponse{}, fmt.Errorf("[-] HTTP error: %w", err)
+		return ServerResponse{}, fmt.Errorf("HTTP error: %w", err)
 	}
 	defer response.Body.Close()
 
 	body, err := io.ReadAll(response.Body)
 	if err != nil {
-		return ServerResponse{}, fmt.Errorf("[-] IO error: %w", err)
+		return ServerResponse{}, fmt.Errorf("IO error: %w", err)
 	}
 	duration := time.Since(start)
 
