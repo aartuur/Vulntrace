@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 	"time"
+
+	"github.com/aartuur/Vulntrace/internal/transport"
 )
 
 func createTestServer(t *testing.T, handler http.HandlerFunc) *httptest.Server {
@@ -17,7 +19,7 @@ func createTestServer(t *testing.T, handler http.HandlerFunc) *httptest.Server {
 }
 
 func TestGetSuccess(t *testing.T) {
-	client := NewClient(10 * time.Second)
+	client := transport.NewClient(10 * time.Second)
 
 	server := createTestServer(t, func(writer http.ResponseWriter, r *http.Request) {
 		writer.Header().Set("Authorization", "Bearer afaboi")
@@ -44,7 +46,7 @@ func TestGetSuccess(t *testing.T) {
 }
 
 func TestGetNotFound(t *testing.T) {
-	client := NewClient(10 * time.Second)
+	client := transport.NewClient(10 * time.Second)
 
 	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
@@ -62,7 +64,7 @@ func TestGetNotFound(t *testing.T) {
 }
 
 func TestGetTimeout(t *testing.T) {
-	client := NewClient(100 * time.Millisecond)
+	client := transport.NewClient(100 * time.Millisecond)
 
 	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(200 * time.Millisecond)

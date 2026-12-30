@@ -19,6 +19,32 @@ func NewClient(timeout time.Duration) *Client {
 	}
 }
 
+func (client *Client) Do(req *http.Request) (ServerResponse, error) {
+	start := time.Now()
+
+	res, err := client.httpClient.Do(req)
+	if err != nil {
+		return ServerResponse{}, fmt.Errorf("[-] Errore durante l'invio della richiesta: %w", err)
+	}
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		return ServerResponse{}, fmt.Errorf("[-] Errore durante la lettura del body: %w", err)
+	}
+
+	duration := time.Since(start)
+	serverResponse := ServerResponse{
+		StatusCode:    res.StatusCode,
+		Headers:       res.Header.Clone(),
+		Body:          body,
+		Duration:      duration,
+		ContentLength: res.ContentLength,
+	}
+
+	defer res.Body.Close()
+
+	return serverResponse, nil
+}
+
 func (client *Client) Get(server string) (ServerResponse, error) {
 	start := time.Now()
 

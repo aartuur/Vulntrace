@@ -20,7 +20,7 @@ func (r *Request) Build() (*http.Request, error) {
 		r.Body,
 	)
 	if err != nil {
-		return nil, fmt.Errorf("Errore durante la creazione della richiesta: %v", err) // restituibile nil qui perchè è un puntatore
+		return nil, fmt.Errorf("Errore durante la creazione della richiesta: %w", err) // restituibile nil qui perchè è un puntatore
 	}
 
 	req.Header = r.Headers.Clone()

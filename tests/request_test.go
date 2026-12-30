@@ -6,10 +6,12 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/aartuur/Vulntrace/internal/transport"
 )
 
 func TestRequestBuilder(t *testing.T) {
-	req := Request{
+	req := transport.Request{
 		Method: "POST",
 		URL:    "http://example.com",
 		Headers: http.Header{
@@ -40,14 +42,19 @@ func TestRequestBuilder(t *testing.T) {
 	if string(body) != "{\"user\":\"afaboi\",\"pwd\":\"afaboi\"}" {
 		t.Errorf("[-] Il body è cambiato durante la costruzione, ottenuto %v", string(body))
 	}
-	buildedReq.Body.Close()
+	defer buildedReq.Body.Close()
 }
 
 func TestBuilderWithClient(t *testing.T) {
-	client := NewClient(10 * time.Second)
-	req := Request{
+	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		w.Write([]byte("{\"user\":\"afaboi\"}"))
+	})
+	client := transport.NewClient(10 * time.Second)
+	req := transport.Request{
 		Method:  http.MethodGet,
-		URL:     "http://localhost:8000/index.html",
+		URL:     server.URL,
 		Headers: nil,
 		Body:    nil,
 	}
@@ -56,17 +63,14 @@ func TestBuilderWithClient(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Errore durante la costruzione della richiesta: %v", err)
 	}
-	res, err := client.httpClient.Do(buildedReq)
+	res, err := client.Do(buildedReq)
 	if err != nil {
 		t.Fatalf("Errore durante l'invio della richiesta: %v", err)
 	}
-	body, err := io.ReadAll(res.Body)
 	if err != nil {
 		t.Fatalf("Errore durante la lettura del body: %v", err)
 	}
-	if string(body) != "Ciao\n" {
-		t.Errorf("Il body è stato modificato durante la costruzione, mi aspettavo: %q | ottenuto: %q", "Ciao", body)
+	if string(res.Body) != "{\"user\":\"afaboi\"}" {
+		t.Errorf("Il body è stato modificato durante la costruzione")
 	}
-	res.Body.Close()
-
 }
