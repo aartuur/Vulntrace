@@ -7,19 +7,22 @@ import (
 	"time"
 )
 
-func NewVulntraceHttpClient(timeout time.Duration) *http.Client {
-	client := &http.Client{
-		Timeout: timeout,
-	}
-
-	return client
+type VulntraceHttpClient struct {
+	httpClient *http.Client
 }
 
-func Get(server string) (ServerResponse, error) {
-	client := NewVulntraceHttpClient(10 * time.Second)
+func NewVulntraceHttpClient(timeout time.Duration) *VulntraceHttpClient {
+	return &VulntraceHttpClient{
+		httpClient: &http.Client{
+			Timeout: timeout,
+		},
+	}
+}
+
+func Get(client *VulntraceHttpClient, server string) (ServerResponse, error) {
 	start := time.Now()
 
-	response, err := client.Get(server)
+	response, err := client.httpClient.Get(server)
 	if err != nil {
 		return ServerResponse{}, fmt.Errorf("[-] HTTP error: %w", err)
 	}
