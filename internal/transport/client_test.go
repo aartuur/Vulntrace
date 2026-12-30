@@ -9,18 +9,21 @@ import (
 	"time"
 )
 
-func createTestServer(handler http.HandlerFunc) *httptest.Server {
-	return httptest.NewServer(handler)
+func createTestServer(t *testing.T, handler http.HandlerFunc) *httptest.Server {
+	server := httptest.NewServer(handler)
+	t.Cleanup(server.Close)
+
+	return server
 }
 
 func TestGetSuccess(t *testing.T) {
 	client := NewClient(10 * time.Second)
 
-	server := createTestServer(func(writer http.ResponseWriter, r *http.Request) {
+	server := createTestServer(t, func(writer http.ResponseWriter, r *http.Request) {
+		writer.Header().Set("Authorization", "Bearer afaboi")
 		writer.WriteHeader(http.StatusOK)
 		writer.Write([]byte("Richiesta /GET ricevuta"))
 	})
-	defer server.Close()
 
 	res, err := client.Get(server.URL)
 	if err != nil {
@@ -30,12 +33,20 @@ func TestGetSuccess(t *testing.T) {
 	if res.StatusCode != 200 {
 		t.Errorf("[-] Codice ricevuto (%d) non valido", res.StatusCode)
 	}
+
+	if res.ContentLength == 0 {
+		t.Errorf("[-] Ricevuta risposta vuota")
+	}
+
+	if res.Headers.Get("Authorization") != "Bearer afaboi" {
+		t.Errorf("[-] Errore nella ricezione dell'header di autenticazione")
+	}
 }
 
 func TestGetNotFound(t *testing.T) {
 	client := NewClient(10 * time.Second)
 
-	server := createTestServer(func(w http.ResponseWriter, r *http.Request) {
+	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
 		w.Write([]byte("404 Not Found"))
 	})
@@ -51,10 +62,10 @@ func TestGetNotFound(t *testing.T) {
 }
 
 func TestGetTimeout(t *testing.T) {
-	client := NewClient(10 * time.Second)
+	client := NewClient(100 * time.Millisecond)
 
-	server := createTestServer(func(w http.ResponseWriter, r *http.Request) {
-		time.Sleep(12 * time.Second)
+	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(200 * time.Millisecond)
 		w.WriteHeader(http.StatusOK)
 	})
 
