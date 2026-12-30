@@ -30,7 +30,7 @@ func TestGetSuccess(t *testing.T) {
 		t.Fatalf("[-] Request failed: %v", err)
 	}
 
-	if res.StatusCode != 200 {
+	if res.StatusCode != http.StatusOK {
 		t.Errorf("[-] Codice ricevuto (%d) non valido", res.StatusCode)
 	}
 
@@ -56,7 +56,7 @@ func TestGetNotFound(t *testing.T) {
 		t.Fatalf("[-] Request failed: %v", err)
 	}
 
-	if res.StatusCode != 404 {
+	if res.StatusCode != http.StatusNotFound {
 		t.Errorf("[-] Codice ricevuto diverso da 404")
 	}
 }
