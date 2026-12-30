@@ -6,7 +6,7 @@ import (
 )
 
 func Run(args []string) int {
-	if len(args) == 1 {
+	if len(args) == 0 {
 		drawMenu("full")
 		return 0
 	}
