@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/afaboi/vulntrace/internal/config"
+	"github.com/afaboi/Vulntrace/internal/config"
 )
 
 func help(args []string) (string, error) {
@@ -65,32 +65,4 @@ func drawMenu(extension string) {
 	if extension == "banner" {
 		fmt.Fprint(os.Stdout, config.Banner)
 	}
-}
-
-func Run(args []string) int {
-	if len(os.Args) == 1 {
-		drawMenu("full")
-		return 0
-	}
-
-	cmdInput := CommandInput{
-		Command:   os.Args[1],
-		Arguments: os.Args[2:],
-	}
-
-	handler, exists := commands[cmdInput.Command]
-	if exists {
-		result, err := handler(cmdInput.Arguments)
-		if err == nil {
-			fmt.Fprintln(os.Stdout, result)
-		} else {
-			fmt.Fprintln(os.Stderr, err)
-			return 1
-		}
-	} else {
-		fmt.Println("[-] Unavailable command.")
-		return 1
-	}
-
-	return 0
 }
