@@ -4,20 +4,23 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"time"
 )
 
-func SimpleGetRequest(server string) ServerResponse {
-	response, err := http.Get(server)
+func SimpleGetRequest(server string) (ServerResponse, error) {
 	start := time.Now()
-	body, err := io.ReadAll(response.Body)
+	response, httpError := http.Get(server)
 
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "[-] Connection error %s ", err.Error())
+	if httpError != nil {
+		return ServerResponse{}, fmt.Errorf("[-] Problem while trying to contact HTTP server ...")
+	}
+	defer response.Body.Close() // va messo sempre dopo aver verificato che la richiesta sia andata a buon fine così da rilasciare subito le risorse in caso di fallimenti futuri
+
+	body, readingError := io.ReadAll(response.Body)
+	if readingError != nil {
+		return ServerResponse{}, fmt.Errorf("[-] Problem while reading HTTP response...")
 	}
 
-	defer response.Body.Close()
 	duration := time.Since(start)
 
 	serverResponse := ServerResponse{
@@ -28,5 +31,5 @@ func SimpleGetRequest(server string) ServerResponse {
 		ContentLength: response.ContentLength,
 	}
 
-	return serverResponse
+	return serverResponse, nil
 }
