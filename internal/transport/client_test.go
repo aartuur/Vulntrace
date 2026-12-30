@@ -34,7 +34,7 @@ func TestGetSuccess(t *testing.T) {
 		t.Errorf("[-] Codice ricevuto (%d) non valido", res.StatusCode)
 	}
 
-	if res.ContentLength == 0 {
+	if string(res.Body) != "Richiesta /GET ricevuta" {
 		t.Errorf("[-] Ricevuta risposta vuota")
 	}
 
