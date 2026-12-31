@@ -14,6 +14,8 @@ type Client struct {
 	MaxBodySize int64
 }
 
+var ErrBodyTooLarge = errors.New("response body exceeds maximum size")
+
 func NewClient(timeout time.Duration, maxBodySize int64) *Client {
 	return &Client{
 		httpClient: &http.Client{
@@ -47,7 +49,7 @@ func (client *Client) Do(ctx context.Context, req *Request) (ServerResponse, err
 	}
 
 	if int64(len(body)) > client.MaxBodySize {
-		return ServerResponse{}, errors.New("response body exceeds maximum size")
+		return ServerResponse{}, ErrBodyTooLarge
 	}
 
 	duration := time.Since(start)

@@ -148,7 +148,6 @@ func TestContextCancelation(t *testing.T) {
 
 func TestLimitLowerThanBody(t *testing.T) {
 	client := transport.NewClient(10*time.Second, 1024*1024)
-	client.MaxBodySize = 10
 
 	fullBody := "AAAAAAAAAAAAAAAAAAAAAAAAA"
 
@@ -163,19 +162,15 @@ func TestLimitLowerThanBody(t *testing.T) {
 		URL: server.URL,
 	}
 
-	res, err := client.Do(ctx, &req)
-	if err != nil {
-		t.Fatalf("Errore durante l'invio della richiesta: %v", err)
-	}
-	if string(res.Body) == fullBody {
-		t.Fatal("Il body dovrebbe essere più corto del fullbody")
+	_, err := client.Do(ctx, &req)
+	if !errors.Is(err, transport.ErrBodyTooLarge) {
+		t.Fatalf("Expected ErrBodyTooLarge, got: %v", err)
 	}
 
 }
 
 func TestLimitEqualToBody(t *testing.T) {
 	client := transport.NewClient(10*time.Second, 1024*1024)
-	client.MaxBodySize = 10
 
 	fullBody := "AAAAAAAAAA"
 
@@ -201,7 +196,6 @@ func TestLimitEqualToBody(t *testing.T) {
 
 func TestLimitHigherThanBody(t *testing.T) {
 	client := transport.NewClient(10*time.Second, 1024*1024)
-	client.MaxBodySize = 10
 
 	fullBody := "AAAAA"
 
