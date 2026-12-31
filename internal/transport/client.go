@@ -1,6 +1,7 @@
 package transport
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -20,6 +21,9 @@ func NewClient(timeout time.Duration) *Client {
 }
 
 func (client *Client) Do(req *Request) (ServerResponse, error) {
+	if req == nil {
+		return ServerResponse{}, errors.New("request cannot be nil")
+	}
 	start := time.Now()
 
 	request, err := req.Build()
@@ -50,6 +54,9 @@ func (client *Client) Do(req *Request) (ServerResponse, error) {
 }
 
 func (client *Client) Get(request *Request) (ServerResponse, error) {
+	if request == nil {
+		return ServerResponse{}, errors.New("request cannot be nil")
+	}
 	localReq := *request
 	localReq.Method = http.MethodGet
 
