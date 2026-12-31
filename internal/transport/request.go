@@ -1,6 +1,7 @@
 package transport
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"net/http"
@@ -13,8 +14,9 @@ type Request struct {
 	Body    io.Reader
 }
 
-func (r *Request) Build() (*http.Request, error) {
-	req, err := http.NewRequest(
+func (r *Request) Build(context context.Context) (*http.Request, error) {
+	req, err := http.NewRequestWithContext(
+		context,
 		r.Method,
 		r.URL,
 		r.Body,

@@ -30,10 +30,16 @@ func TestGetSuccess(t *testing.T) {
 	request := transport.Request{
 		URL: server.URL, // in questo caso non servono header o body, è una get. Il metodo è gia sottinteso nella funzione
 	}
-	res, err := client.Get(&request)
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		10*time.Second,
+	)
+	res, err := client.Get(ctx, &request)
 	if err != nil {
-		t.Fatalf("[-] Request failed: %v", err)
+		t.Fatal("Errore di contesto: %w", err)
 	}
+
+	defer cancel()
 
 	if res.StatusCode != http.StatusOK {
 		t.Errorf("[-] Codice ricevuto (%d) non valido", res.StatusCode)
@@ -60,7 +66,16 @@ func TestGetNotFound(t *testing.T) {
 		URL: server.URL,
 	}
 
-	res, err := client.Get(&request)
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		10*time.Second,
+	)
+	res, err := client.Get(ctx, &request)
+	if err != nil {
+		t.Fatal("Errore di contesto: %w", err)
+	}
+
+	defer cancel()
 	if err != nil {
 		t.Fatalf("[-] Request failed: %v", err)
 	}
@@ -82,7 +97,16 @@ func TestGetTimeout(t *testing.T) {
 		URL: server.URL,
 	}
 
-	_, err := client.Get(&request)
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		10*time.Second,
+	)
+	_, err := client.Get(ctx, &request)
+	if err != nil {
+		t.Fatal("Errore di contesto: %w", err)
+	}
+
+	defer cancel()
 	if !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("Expected timeout, got: %v", err)
 	}

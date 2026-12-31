@@ -1,6 +1,7 @@
 package transport_test
 
 import (
+	"context"
 	"io"
 	"net/http"
 	"strings"
@@ -19,11 +20,16 @@ func TestRequestBuilder(t *testing.T) {
 		},
 		Body: strings.NewReader("{\"user\":\"afaboi\",\"pwd\":\"afaboi\"}"),
 	}
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		10*time.Second,
+	)
 
-	buildedReq, err := req.Build()
+	buildedReq, err := req.Build(ctx)
 	if err != nil {
 		t.Fatalf("Errore durante la costruzione della richiesta: %v", err)
 	}
+	defer cancel()
 
 	if buildedReq.Method != http.MethodPost {
 		t.Errorf("[-] Il metodo dovrebbe essere POST, invece è %s", buildedReq.Method)
@@ -58,11 +64,16 @@ func TestBuilderWithClient(t *testing.T) {
 		Headers: nil,
 		Body:    nil,
 	}
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		10*time.Second,
+	)
 
-	res, err := client.Do(&req)
+	res, err := client.Do(ctx, &req)
 	if err != nil {
 		t.Fatalf("Errore durante l'invio della richiesta: %v", err)
 	}
+	defer cancel()
 	if string(res.Body) != "{\"user\":\"afaboi\"}" {
 		t.Errorf("Il body è stato modificato durante la costruzione")
 	}

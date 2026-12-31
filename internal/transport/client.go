@@ -1,6 +1,7 @@
 package transport
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -20,13 +21,13 @@ func NewClient(timeout time.Duration) *Client {
 	}
 }
 
-func (client *Client) Do(req *Request) (ServerResponse, error) {
+func (client *Client) Do(context context.Context, req *Request) (ServerResponse, error) {
 	if req == nil {
 		return ServerResponse{}, errors.New("request cannot be nil")
 	}
 	start := time.Now()
 
-	request, err := req.Build()
+	request, err := req.Build(context)
 	if err != nil {
 		return ServerResponse{}, fmt.Errorf("Errore durante la costruzione della richiesta: %w", err)
 	}
@@ -53,12 +54,12 @@ func (client *Client) Do(req *Request) (ServerResponse, error) {
 	return serverResponse, nil
 }
 
-func (client *Client) Get(request *Request) (ServerResponse, error) {
+func (client *Client) Get(context context.Context, request *Request) (ServerResponse, error) {
 	if request == nil {
 		return ServerResponse{}, errors.New("request cannot be nil")
 	}
 	localReq := *request
 	localReq.Method = http.MethodGet
 
-	return client.Do(&localReq)
+	return client.Do(context, &localReq)
 }
