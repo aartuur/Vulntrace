@@ -50,19 +50,8 @@ func (client *Client) Do(req *Request) (ServerResponse, error) {
 }
 
 func (client *Client) Get(request *Request) (ServerResponse, error) {
-	request.Method = http.MethodGet
-	res, err := client.Do(request)
-	if err != nil {
-		return ServerResponse{}, fmt.Errorf("Errore durante l'invio della richiesta: %w", err)
-	}
+	localReq := *request
+	localReq.Method = http.MethodGet
 
-	serverResponse := ServerResponse{
-		StatusCode:    res.StatusCode,
-		Headers:       res.Headers,
-		Body:          res.Body,
-		Duration:      res.Duration,
-		ContentLength: res.ContentLength,
-	}
-
-	return serverResponse, nil
+	return client.Do(&localReq)
 }
