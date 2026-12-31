@@ -19,7 +19,7 @@ func createTestServer(t *testing.T, handler http.HandlerFunc) *httptest.Server {
 }
 
 func TestGetSuccess(t *testing.T) {
-	client := transport.NewClient(10 * time.Second)
+	client := transport.NewClient(10*time.Second, 1024*1024)
 
 	server := createTestServer(t, func(writer http.ResponseWriter, r *http.Request) {
 		writer.Header().Set("Authorization", "Bearer afaboi")
@@ -51,7 +51,7 @@ func TestGetSuccess(t *testing.T) {
 }
 
 func TestGetNotFound(t *testing.T) {
-	client := transport.NewClient(10 * time.Second)
+	client := transport.NewClient(10*time.Second, 1024*1024)
 
 	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
@@ -75,7 +75,7 @@ func TestGetNotFound(t *testing.T) {
 }
 
 func TestGetTimeout(t *testing.T) {
-	client := transport.NewClient(100 * time.Millisecond)
+	client := transport.NewClient(100*time.Millisecond, 1024*1024)
 
 	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(200 * time.Millisecond)
@@ -96,7 +96,7 @@ func TestGetTimeout(t *testing.T) {
 }
 
 func TestContextTimeout(t *testing.T) {
-	client := transport.NewClient(10 * time.Second)
+	client := transport.NewClient(10*time.Second, 1024*1024)
 
 	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(500 * time.Millisecond)
@@ -124,7 +124,7 @@ func TestContextTimeout(t *testing.T) {
 }
 
 func TestContextCancelation(t *testing.T) {
-	client := transport.NewClient(10 * time.Second)
+	client := transport.NewClient(10*time.Second, 1024*1024)
 
 	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(500 * time.Millisecond)
@@ -147,7 +147,7 @@ func TestContextCancelation(t *testing.T) {
 }
 
 func TestLimitLowerThanBody(t *testing.T) {
-	client := transport.NewClient(10 * time.Second)
+	client := transport.NewClient(10*time.Second, 1024*1024)
 	client.MaxBodySize = 10
 
 	fullBody := "AAAAAAAAAAAAAAAAAAAAAAAAA"
@@ -163,7 +163,10 @@ func TestLimitLowerThanBody(t *testing.T) {
 		URL: server.URL,
 	}
 
-	res, _ := client.Do(ctx, &req)
+	res, err := client.Do(ctx, &req)
+	if err != nil {
+		t.Fatalf("Errore durante l'invio della richiesta: %v", err)
+	}
 	if string(res.Body) == fullBody {
 		t.Fatal("Il body dovrebbe essere più corto del fullbody")
 	}
@@ -171,7 +174,7 @@ func TestLimitLowerThanBody(t *testing.T) {
 }
 
 func TestLimitEqualToBody(t *testing.T) {
-	client := transport.NewClient(10 * time.Second)
+	client := transport.NewClient(10*time.Second, 1024*1024)
 	client.MaxBodySize = 10
 
 	fullBody := "AAAAAAAAAA"
@@ -187,14 +190,17 @@ func TestLimitEqualToBody(t *testing.T) {
 		URL: server.URL,
 	}
 
-	res, _ := client.Do(ctx, &req)
+	res, err := client.Do(ctx, &req)
+	if err != nil {
+		t.Fatalf("Errore durante l'invio della richiesta: %v", err)
+	}
 	if string(res.Body) != fullBody {
 		t.Fatal("Il body dovrebbe essere uguale al fullbody")
 	}
 }
 
 func TestLimitHigherThanBody(t *testing.T) {
-	client := transport.NewClient(10 * time.Second)
+	client := transport.NewClient(10*time.Second, 1024*1024)
 	client.MaxBodySize = 10
 
 	fullBody := "AAAAA"

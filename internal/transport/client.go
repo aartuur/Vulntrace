@@ -14,11 +14,12 @@ type Client struct {
 	MaxBodySize int64
 }
 
-func NewClient(timeout time.Duration) *Client {
+func NewClient(timeout time.Duration, maxBodySize int64) *Client {
 	return &Client{
 		httpClient: &http.Client{
 			Timeout: timeout,
 		},
+		MaxBodySize: maxBodySize,
 	}
 }
 
@@ -36,13 +37,18 @@ func (client *Client) Do(ctx context.Context, req *Request) (ServerResponse, err
 	if err != nil {
 		return ServerResponse{}, fmt.Errorf("Errore durante l'invio della richiesta: %w", err)
 	}
-	limit := io.LimitReader(res.Body, client.MaxBodySize)
+	defer res.Body.Close()
+
+	limit := io.LimitReader(res.Body, client.MaxBodySize+1)
 
 	body, err := io.ReadAll(limit)
 	if err != nil {
-		return ServerResponse{}, fmt.Errorf("Errore durante la lettura del body: %w", err)
+		return ServerResponse{}, fmt.Errorf("Read error: %w", err)
 	}
-	defer res.Body.Close()
+
+	if int64(len(body)) > client.MaxBodySize {
+		return ServerResponse{}, errors.New("response body exceeds maximum size")
+	}
 
 	duration := time.Since(start)
 	serverResponse := ServerResponse{

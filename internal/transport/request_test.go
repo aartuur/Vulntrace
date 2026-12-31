@@ -57,7 +57,7 @@ func TestBuilderWithClient(t *testing.T) {
 		w.WriteHeader(200)
 		w.Write([]byte("{\"user\":\"afaboi\"}"))
 	})
-	client := transport.NewClient(10 * time.Second)
+	client := transport.NewClient(10*time.Second, 1024*1024)
 	req := transport.Request{
 		Method:  http.MethodGet,
 		URL:     server.URL,
