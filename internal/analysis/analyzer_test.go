@@ -36,3 +36,27 @@ func TestAnalyzerBasic(t *testing.T) {
 		t.Errorf("Il Content-Type dovrebbe essere application/json")
 	}
 }
+
+func TestStatusClassification(t *testing.T) {
+	testcases := []struct {
+		Name     string
+		Input    int
+		Expected string
+	}{
+		{"Informational", 140, "informational"},
+		{"Success", 253, "success"},
+		{"Redirection", 319, "redirection"},
+		{"Client Error", 401, "client-error"},
+		{"Server Error", 503, "server-error"},
+		{"Not valid", 999, "not-valid"},
+	}
+	for _, test := range testcases {
+		t.Run(test.Name, func(t *testing.T) {
+			category := analysis.ClassifyStatusCode(test.Input)
+			if category != test.Expected {
+				t.Errorf("La categoria calcolata e quella attesa non corrispondono")
+			}
+		})
+	}
+
+}

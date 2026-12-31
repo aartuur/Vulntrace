@@ -15,7 +15,7 @@ type ResponseSummary struct {
 	Warnings       []string
 }
 
-func classifyStatusCode(statusCode int) string {
+func ClassifyStatusCode(statusCode int) string {
 	switch statusCode / 100 {
 	case 1:
 		return "informational"

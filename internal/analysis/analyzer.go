@@ -11,7 +11,7 @@ func Analyze(res transport.ServerResponse) ResponseSummary {
 	var mediaType string
 	var warnings []string
 
-	statusCategory := classifyStatusCode(res.StatusCode)
+	statusCategory := ClassifyStatusCode(res.StatusCode)
 	bodySize := len(res.Body)
 	contentType := res.Headers.Get("Content-Type")
 
