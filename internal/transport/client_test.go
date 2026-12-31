@@ -145,3 +145,73 @@ func TestContextCancelation(t *testing.T) {
 	}
 
 }
+
+func TestLimitLowerThanBody(t *testing.T) {
+	client := transport.NewClient(10 * time.Second)
+	client.MaxBodySize = 10
+
+	fullBody := "AAAAAAAAAAAAAAAAAAAAAAAAA"
+
+	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(fullBody))
+	})
+
+	ctx := context.Background()
+
+	req := transport.Request{
+		URL: server.URL,
+	}
+
+	res, _ := client.Do(ctx, &req)
+	if string(res.Body) == fullBody {
+		t.Fatal("Il body dovrebbe essere più corto del fullbody")
+	}
+
+}
+
+func TestLimitEqualToBody(t *testing.T) {
+	client := transport.NewClient(10 * time.Second)
+	client.MaxBodySize = 10
+
+	fullBody := "AAAAAAAAAA"
+
+	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(fullBody))
+	})
+
+	ctx := context.Background()
+
+	req := transport.Request{
+		URL: server.URL,
+	}
+
+	res, _ := client.Do(ctx, &req)
+	if string(res.Body) != fullBody {
+		t.Fatal("Il body dovrebbe essere uguale al fullbody")
+	}
+}
+
+func TestLimitHigherThanBody(t *testing.T) {
+	client := transport.NewClient(10 * time.Second)
+	client.MaxBodySize = 10
+
+	fullBody := "AAAAA"
+
+	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(fullBody))
+	})
+
+	ctx := context.Background()
+
+	req := transport.Request{
+		URL: server.URL,
+	}
+
+	_, err := client.Do(ctx, &req)
+	if err != nil {
+		t.Fatalf("Non ci dovrebbe essere stato alcun errore, ottenuto: %v", err)
+	}
+}
