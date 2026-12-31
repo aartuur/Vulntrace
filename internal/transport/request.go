@@ -14,9 +14,9 @@ type Request struct {
 	Body    io.Reader
 }
 
-func (r *Request) Build(context context.Context) (*http.Request, error) {
+func (r *Request) Build(ctx context.Context) (*http.Request, error) {
 	req, err := http.NewRequestWithContext(
-		context,
+		ctx,
 		r.Method,
 		r.URL,
 		r.Body,

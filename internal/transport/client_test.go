@@ -30,16 +30,12 @@ func TestGetSuccess(t *testing.T) {
 	request := transport.Request{
 		URL: server.URL, // in questo caso non servono header o body, è una get. Il metodo è gia sottinteso nella funzione
 	}
-	ctx, cancel := context.WithTimeout(
-		context.Background(),
-		10*time.Second,
-	)
+	ctx := context.Background()
+
 	res, err := client.Get(ctx, &request)
 	if err != nil {
 		t.Fatal("Errore di contesto: %w", err)
 	}
-
-	defer cancel()
 
 	if res.StatusCode != http.StatusOK {
 		t.Errorf("[-] Codice ricevuto (%d) non valido", res.StatusCode)
@@ -66,18 +62,11 @@ func TestGetNotFound(t *testing.T) {
 		URL: server.URL,
 	}
 
-	ctx, cancel := context.WithTimeout(
-		context.Background(),
-		10*time.Second,
-	)
+	ctx := context.Background()
+
 	res, err := client.Get(ctx, &request)
 	if err != nil {
 		t.Fatal("Errore di contesto: %w", err)
-	}
-
-	defer cancel()
-	if err != nil {
-		t.Fatalf("[-] Request failed: %v", err)
 	}
 
 	if res.StatusCode != http.StatusNotFound {
@@ -97,17 +86,62 @@ func TestGetTimeout(t *testing.T) {
 		URL: server.URL,
 	}
 
-	ctx, cancel := context.WithTimeout(
-		context.Background(),
-		10*time.Second,
-	)
-	_, err := client.Get(ctx, &request)
-	if err != nil {
-		t.Fatal("Errore di contesto: %w", err)
-	}
+	ctx := context.Background()
 
-	defer cancel()
+	_, err := client.Get(ctx, &request)
+
 	if !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("Expected timeout, got: %v", err)
 	}
+}
+
+func TestContextTimeout(t *testing.T) {
+	client := transport.NewClient(10 * time.Second)
+
+	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(500 * time.Millisecond)
+		w.WriteHeader(http.StatusOK)
+	})
+
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		100*time.Millisecond,
+	)
+	defer cancel()
+
+	req := transport.Request{
+		URL: server.URL,
+	}
+
+	_, err := client.Do(ctx, &req)
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatal("Mi aspettavo un timeout, non ricevuto")
+	}
+	if !errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		t.Fatal("Doveva andare in timeout il context, non è successo")
+	}
+
+}
+
+func TestContextCancelation(t *testing.T) {
+	client := transport.NewClient(10 * time.Second)
+
+	server := createTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(500 * time.Millisecond)
+		w.WriteHeader(http.StatusOK)
+	})
+
+	ctx, cancel := context.WithCancel(context.Background())
+
+	request := transport.Request{
+		URL: server.URL,
+	}
+
+	cancel()
+	_, err := client.Do(ctx, &request)
+
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("L'errore doveva essere un context canceled, ottenuto: %v", err)
+	}
+
 }

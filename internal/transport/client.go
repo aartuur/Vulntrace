@@ -21,13 +21,13 @@ func NewClient(timeout time.Duration) *Client {
 	}
 }
 
-func (client *Client) Do(context context.Context, req *Request) (ServerResponse, error) {
+func (client *Client) Do(ctx context.Context, req *Request) (ServerResponse, error) {
 	if req == nil {
 		return ServerResponse{}, errors.New("request cannot be nil")
 	}
 	start := time.Now()
 
-	request, err := req.Build(context)
+	request, err := req.Build(ctx)
 	if err != nil {
 		return ServerResponse{}, fmt.Errorf("Errore durante la costruzione della richiesta: %w", err)
 	}
@@ -54,12 +54,12 @@ func (client *Client) Do(context context.Context, req *Request) (ServerResponse,
 	return serverResponse, nil
 }
 
-func (client *Client) Get(context context.Context, request *Request) (ServerResponse, error) {
+func (client *Client) Get(ctx context.Context, request *Request) (ServerResponse, error) {
 	if request == nil {
 		return ServerResponse{}, errors.New("request cannot be nil")
 	}
 	localReq := *request
 	localReq.Method = http.MethodGet
 
-	return client.Do(context, &localReq)
+	return client.Do(ctx, &localReq)
 }
