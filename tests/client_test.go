@@ -27,7 +27,10 @@ func TestGetSuccess(t *testing.T) {
 		writer.Write([]byte("Richiesta /GET ricevuta"))
 	})
 
-	res, err := client.Get(server.URL)
+	request := transport.Request{
+		URL: server.URL, // in questo caso non servono header o body, è una get. Il metodo è gia sottinteso nella funzione
+	}
+	res, err := client.Get(&request)
 	if err != nil {
 		t.Fatalf("[-] Request failed: %v", err)
 	}
@@ -53,7 +56,11 @@ func TestGetNotFound(t *testing.T) {
 		w.Write([]byte("404 Not Found"))
 	})
 
-	res, err := client.Get(server.URL)
+	request := transport.Request{
+		URL: server.URL,
+	}
+
+	res, err := client.Get(&request)
 	if err != nil {
 		t.Fatalf("[-] Request failed: %v", err)
 	}
@@ -71,7 +78,11 @@ func TestGetTimeout(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	})
 
-	_, err := client.Get(server.URL)
+	request := transport.Request{
+		URL: server.URL,
+	}
+
+	_, err := client.Get(&request)
 	if !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("Expected timeout, got: %v", err)
 	}

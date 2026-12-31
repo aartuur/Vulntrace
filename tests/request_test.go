@@ -59,16 +59,9 @@ func TestBuilderWithClient(t *testing.T) {
 		Body:    nil,
 	}
 
-	buildedReq, err := req.Build()
-	if err != nil {
-		t.Fatalf("Errore durante la costruzione della richiesta: %v", err)
-	}
-	res, err := client.Do(buildedReq)
+	res, err := client.Do(&req)
 	if err != nil {
 		t.Fatalf("Errore durante l'invio della richiesta: %v", err)
-	}
-	if err != nil {
-		t.Fatalf("Errore durante la lettura del body: %v", err)
 	}
 	if string(res.Body) != "{\"user\":\"afaboi\"}" {
 		t.Errorf("Il body è stato modificato durante la costruzione")

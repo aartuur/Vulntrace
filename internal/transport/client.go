@@ -19,16 +19,22 @@ func NewClient(timeout time.Duration) *Client {
 	}
 }
 
-func (client *Client) Do(req *http.Request) (ServerResponse, error) {
+func (client *Client) Do(req *Request) (ServerResponse, error) {
 	start := time.Now()
 
-	res, err := client.httpClient.Do(req)
+	request, err := req.Build()
 	if err != nil {
-		return ServerResponse{}, fmt.Errorf("[-] Errore durante l'invio della richiesta: %w", err)
+		return ServerResponse{}, fmt.Errorf("Errore durante la costruzione della richiesta: %w", err)
 	}
+	res, err := client.httpClient.Do(request)
+	if err != nil {
+		return ServerResponse{}, fmt.Errorf("Errore durante l'invio della richiesta: %w", err)
+	}
+	defer res.Body.Close()
+
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
-		return ServerResponse{}, fmt.Errorf("[-] Errore durante la lettura del body: %w", err)
+		return ServerResponse{}, fmt.Errorf("Errore durante la lettura del body: %w", err)
 	}
 
 	duration := time.Since(start)
@@ -40,32 +46,22 @@ func (client *Client) Do(req *http.Request) (ServerResponse, error) {
 		ContentLength: res.ContentLength,
 	}
 
-	defer res.Body.Close()
-
 	return serverResponse, nil
 }
 
-func (client *Client) Get(server string) (ServerResponse, error) {
-	start := time.Now()
-
-	response, err := client.httpClient.Get(server)
+func (client *Client) Get(request *Request) (ServerResponse, error) {
+	request.Method = http.MethodGet
+	res, err := client.Do(request)
 	if err != nil {
-		return ServerResponse{}, fmt.Errorf("HTTP error: %w", err)
+		return ServerResponse{}, fmt.Errorf("Errore durante l'invio della richiesta: %w", err)
 	}
-	defer response.Body.Close()
-
-	body, err := io.ReadAll(response.Body)
-	if err != nil {
-		return ServerResponse{}, fmt.Errorf("IO error: %w", err)
-	}
-	duration := time.Since(start)
 
 	serverResponse := ServerResponse{
-		StatusCode:    response.StatusCode,
-		Headers:       response.Header,
-		Body:          body,
-		Duration:      duration,
-		ContentLength: response.ContentLength,
+		StatusCode:    res.StatusCode,
+		Headers:       res.Headers,
+		Body:          res.Body,
+		Duration:      res.Duration,
+		ContentLength: res.ContentLength,
 	}
 
 	return serverResponse, nil
