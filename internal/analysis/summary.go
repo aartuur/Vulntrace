@@ -2,8 +2,6 @@ package analysis
 
 import (
 	"time"
-
-	"github.com/aartuur/Vulntrace/internal/transport"
 )
 
 type ResponseSummary struct {
@@ -13,11 +11,12 @@ type ResponseSummary struct {
 	ContentType    string
 	Duration       time.Duration
 	HeaderCount    int
-	isJson         bool
+	IsJson         bool
+	Warnings       []string
 }
 
-func classifyStatusCode(response transport.ServerResponse) string {
-	switch response.StatusCode / 100 {
+func classifyStatusCode(statusCode int) string {
+	switch statusCode / 100 {
 	case 1:
 		return "informational"
 	case 2:

@@ -2,21 +2,31 @@ package analysis
 
 import (
 	"encoding/json"
-	"errors"
 	"mime"
 
 	"github.com/aartuur/Vulntrace/internal/transport"
 )
 
 func Analyze(res transport.ServerResponse) (ResponseSummary, error) {
-	statusCategory := classifyStatusCode(res)
+	var mediaType string
+	var warnings []string
+
+	statusCategory := classifyStatusCode(res.StatusCode)
 	bodySize := len(res.Body)
-	mediaType, _, err := mime.ParseMediaType(res.Headers.Get("Content-Type"))
+	contentType := res.Headers.Get("Content-Type")
+
+	if contentType != "" {
+		parsedType, _, err := mime.ParseMediaType(contentType)
+
+		if err != nil {
+			warnings = append(warnings, "Errore durante il parsing del media type")
+		}
+		mediaType = parsedType
+	} else {
+		mediaType = "unavailable"
+	}
 	isJson := json.Valid(res.Body)
 
-	if err != nil {
-		return ResponseSummary{}, errors.New("Errore durante il parsing del media type")
-	}
 	summary := ResponseSummary{
 		StatusCode:     res.StatusCode,
 		StatusCategory: statusCategory,
@@ -24,7 +34,7 @@ func Analyze(res transport.ServerResponse) (ResponseSummary, error) {
 		ContentType:    mediaType,
 		Duration:       res.Duration,
 		HeaderCount:    len(res.Headers),
-		isJson:         isJson,
+		IsJson:         isJson,
 	}
 
 	return summary, nil
