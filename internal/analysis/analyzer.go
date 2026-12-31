@@ -7,7 +7,7 @@ import (
 	"github.com/aartuur/Vulntrace/internal/transport"
 )
 
-func Analyze(res transport.ServerResponse) (ResponseSummary, error) {
+func Analyze(res transport.ServerResponse) ResponseSummary {
 	var mediaType string
 	var warnings []string
 
@@ -20,10 +20,10 @@ func Analyze(res transport.ServerResponse) (ResponseSummary, error) {
 
 		if err != nil {
 			warnings = append(warnings, "Errore durante il parsing del media type")
+		} else {
+			mediaType = parsedType
 		}
-		mediaType = parsedType
-	} else {
-		mediaType = "unavailable"
+
 	}
 	isJson := json.Valid(res.Body)
 
@@ -35,7 +35,8 @@ func Analyze(res transport.ServerResponse) (ResponseSummary, error) {
 		Duration:       res.Duration,
 		HeaderCount:    len(res.Headers),
 		IsJson:         isJson,
+		Warnings:       warnings,
 	}
 
-	return summary, nil
+	return summary
 }

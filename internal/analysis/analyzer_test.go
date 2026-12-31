@@ -21,10 +21,7 @@ func TestAnalyzerBasic(t *testing.T) {
 		ContentLength: int64(len(resBody)),
 	}
 
-	summary, err := analysis.Analyze(serverResponse)
-	if err != nil {
-		t.Fatalf("Errore durante l'analisi: %v", err)
-	}
+	summary := analysis.Analyze(serverResponse)
 
 	if summary.StatusCategory != "success" {
 		t.Errorf("Il codice dovrebbe essere di categoria success")
